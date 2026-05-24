@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="th-TH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RMS Checklist</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=Noto+Sans+Thai:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: rgba(255,255,255,0.07);
+  --border-bright: rgba(255,255,255,0.15);
+  --accent: #00e5ff;
+  --accent2: #7c6aff;
+  --accent3: #ff6b6b;
+  --text: #f0f4ff;
+  --text-muted: #8892a4;
+  --text-dim: #4a5568;
+  --green: #00ffa3;
+  --amber: #ffb830;
+  --mono: 'DM Mono', monospace;
+  --display: 'Syne', sans-serif;
+  --body: 'Noto Sans Thai', sans-serif;
+  --glow1: rgba(0,229,255,0.06);
+  --glow2: rgba(124,106,255,0.06);
+  --grid-line: rgba(255,255,255,0.015);
+}
+
+body.light {
+  --bg: #f0f4f8;
+  --surface: #ffffff;
+  --surface2: #f8fafc;
+  --border: rgba(0,0,0,0.07);
+  --border-bright: rgba(0,0,0,0.14);
+  --accent: #0077cc;
+  --accent2: #5b4fcf;
+  --text: #0f1a2e;
+  --text-muted: #5a6782;
+  --text-dim: #a0aab8;
+  --green: #00875a;
+  --amber: #c47800;
+  --glow1: rgba(0,119,204,0.05);
+  --glow2: rgba(91,79,207,0.04);
+  --grid-line: rgba(0,0,0,0.03);
+}
+
+/* ============================================================
+   จุดที่แก้ไข: ล็อคสีพื้นหลังและสีตัวอักษรของรายการเลือก (Dropdown) 
+   เพื่อให้มองเห็นรายชื่อได้ชัดเจนในทุก Browser แม้จะเปิดโหมดมืด
+   ============================================================ */
+select option {
+  background-color: #1a2235; /* สีพื้นหลังเข้ม (ตรงกับ --surface2 ในโหมดมืด) */
+  color: #f0f4ff;            /* สีตัวอักษรขาวสว่าง */
+}
+
+/* กรณีเปลี่ยนเป็นโหมดสว่าง ให้สีตัวเลือกกลับมาเป็นปกติ */
+body.light select option {
+  background-color: #ffffff;
+  color: #0f1a2e;
+}
+/* ============================================================ */
+
+/* --- ส่วนที่เหลือคือ CSS เดิมของคุณทั้งหมด --- */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-bright);
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-family: var(--mono);
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.theme-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(0,229,255,0.05);
+}
+body.light .theme-toggle:hover {
+  background: rgba(0,119,204,0.05);
+}
+
+.toggle-track {
+  width: 30px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--border-bright);
+  position: relative;
+  transition: background 0.3s;
+  flex-shrink: 0;
+}
+body.light .toggle-track { background: var(--accent); }
+.toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform 0.25s cubic-bezier(0.4,0,0.2,1), background 0.2s;
+}
+body.light .toggle-thumb {
+  transform: translateX(14px);
+  background: #fff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.4s, color 0.4s;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: -30vh; left: -20vw;
+  width: 70vw; height: 70vh;
+  background: radial-gradient(ellipse, var(--glow1) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  transition: background 0.5s;
+}
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -20vh; right: -20vw;
+  width: 60vw; height: 60vh;
+  background: radial-gradient(ellipse, var(--glow2) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  transition: background 0.5s;
+}
+
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 40px 20px 60px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 48px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.brand-mark::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  border-radius: 3px;
+  opacity: 0.9;
+}
+
+.brand-name {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.brand-name span { color: var(--accent); }
+
+.topbar-actions { display: flex; gap: 8px; }
+
+.btn-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-bright);
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-family: var(--mono);
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.btn-top:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(0,229,255,0.05);
+}
+
+.hero { margin-bottom: 40px; }
+.hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.hero-label::before {
+  content: '';
+  width: 20px;
+  height: 1px;
+  background: var(--accent);
+  display: inline-block;
+}
+.hero h1 {
+  font-family: var(--display);
+  font-size: clamp(32px, 6vw, 52px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.hero h1 em { font-style: normal; color: var(--accent); position: relative; }
+.hero-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+.status-dot.live { background: var(--green); box-shadow: 0 0 6px var(--green); }
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.status-val { color: var(--text); font-weight: 500; }
+.status-sep { color: var(--border-bright); }
+
+.block {
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transition: border-color 0.2s;
+}
+.block-head { border-radius: 16px 16px 0 0; overflow: hidden; }
+.block > .block-head:first-child { border-radius: 16px 16px 0 0; }
+.block:hover { border-color: var(--border-bright); }
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.block-title-wrap { display: flex; align-items: center; gap: 10px; }
+.block-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.icon-blue { background: rgba(0,229,255,0.12); }
+.icon-amber { background: rgba(255,184,48,0.12); }
+.icon-purple { background: rgba(124,106,255,0.12); }
+.icon-green { background: rgba(0,255,163,0.12); }
+.icon-coral { background: rgba(255,107,107,0.12); }
+
+.block-title {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.block-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.08em;
+  border: 1px solid;
+}
+.badge-blue { color: var(--accent); border-color: rgba(0,229,255,0.25); background: rgba(0,229,255,0.06); }
+.badge-amber { color: var(--amber); border-color: rgba(255,184,48,0.25); background: rgba(255,184,48,0.06); }
+.badge-purple { color: var(--accent2); border-color: rgba(124,106,255,0.25); background: rgba(124,106,255,0.06); }
+.badge-green { color: var(--green); border-color: rgba(0,255,163,0.25); background: rgba(0,255,163,0.06); }
+
+.block-body { padding: 20px; }
+.g2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+@media (max-width: 560px) {
+  .g2, .g3, .g4 { grid-template-columns: repeat(2, 1fr); }
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  font-weight: 400;
+}
+.field input, .field select {
+  padding: 11px 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  width: 100%;
+}
+.field input:focus, .field select:focus {
+  border-color: var(--accent);
+  background: rgba(0,229,255,0.04);
+  box-shadow: 0 0 0 3px rgba(0,229,255,0.08);
+}
+.field input[readonly] { color: var(--text-muted); cursor: default; border-color: transparent; background: rgba(255,255,255,0.03); }
+
+.select-wrap { position: relative; width: 100%; }
+.select-wrap select { -webkit-appearance: none; appearance: none; cursor: pointer; }
+.sel-arrow { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-dim); pointer-events: none; }
+
+.field.num-p input:focus { border-color: var(--accent2); background: rgba(124,106,255,0.03); box-shadow: 0 0 0 3px rgba(124,106,255,0.07); }
+.field.num-g input:focus { border-color: var(--green); background: rgba(0,255,163,0.03); box-shadow: 0 0 0 3px rgba(0,255,163,0.07); }
+.field.num input:focus { border-color: var(--amber); background: rgba(255,184,48,0.03); box-shadow: 0 0 0 3px rgba(255,184,48,0.07); }
+
+.submit-area { margin-top: 28px; }
+.btn-submit {
+  position: relative; width: 100%; padding: 16px 24px;
+  background: transparent; border: 1px solid var(--accent); border-radius: 12px;
+  color: var(--accent); font-family: var(--display); font-size: 15px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; overflow: hidden; transition: color 0.25s;
+}
+.btn-submit::before {
+  content: ''; position: absolute; inset: 0; background: var(--accent);
+  transform: translateX(-101%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 0;
+}
+.btn-submit:hover::before { transform: translateX(0); }
+.btn-submit:hover { color: var(--bg); }
+.btn-submit span { position: relative; z-index: 1; }
+
+.submit-note {
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px;
+  font-family: var(--mono); font-size: 11px; color: var(--text-dim);
+}
+.submit-note a { color: var(--accent); text-decoration: none; opacity: 0.7; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.block { animation: fadeUp 0.4s ease both; }
+.hero { animation: fadeUp 0.5s ease both; }
+.statusbar { animation: fadeUp 0.5s 0.05s ease both; }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<div class="page">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-name">RMS <span>SYS</span></div>
+    </div>
+    <div class="topbar-actions">
+      <a href="https://docs.google.com/spreadsheets/d/1T4G-Somnf0I5hCZ7XqO2r_8dw2ZAacVMW_uyENiRlDA/edit" target="_blank" class="btn-top">Sheet</a>
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" type="button">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">กลางวัน</span>
+        <div class="toggle-track"><div class="toggle-thumb"></div></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-label">Electrical Monitoring</div>
+    <h1>RMS<br><em>Checklist</em></h1>
+    <p class="hero-sub">บันทึกข้อมูลแรงดัน กระแส และพลังงานไฟฟ้า</p>
+  </div>
+
+  <div class="statusbar">
+    <div class="status-item"><div class="status-dot live"></div><span>LIVE</span></div>
+    <div class="status-sep">|</div>
+    <div class="status-item"><span>DATE</span> <span class="status-val" id="statusDate">—</span></div>
+    <div class="status-sep">|</div>
+    <div class="status-item"><span>TIME</span> <span class="status-val" id="statusTime">—</span></div>
+  </div>
+
+  <form id="rmsForm">
+    <div class="block">
+      <div class="block-head">
+        <div class="block-title-wrap"><div class="block-icon icon-blue">👤</div><span class="block-title">General Info</span></div>
+        <span class="block-badge badge-blue">SECTION 01</span>
+      </div>
+      <div class="block-body">
+        <div class="g2">
+          <div class="field"><label>Date</label><input type="text" name="date" id="currentDate" readonly></div>
+          <div class="field"><label>ผู้จดบันทึก</label>
+            <div class="select-wrap">
+              <select name="recorder" id="recorderSelect" required>
+                <option value="" disabled selected>— เลือกรายชื่อ —</option>
+                <option value="สุรนันท์">สุรนันท์</option>
+                <option value="คมเพชร">คมเพชร</option>
+                <option value="ณนัน">ณนัน</option>
+                <option value="เฉลิมชัย">เฉลิมชัย</option>
+                <option value="ปรัชญา">ปรัชญา</option>
+                <option value="สมชาย">สมชาย</option>
+                <option value="ปฏิพัทธ์">ปฏิพัทธ์</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Shop Number</label><input type="text" name="shop_number" placeholder="101"></div>
+          <div class="field"><label>Loop</label><input type="text" name="loop" placeholder="A1-01"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <div class="block-title-wrap"><div class="block-icon icon-amber">⚡</div><span class="block-title">Voltage Ph-N</span></div>
+        <span class="block-badge badge-amber">SECTION 02</span>
+      </div>
+      <div class="block-body">
+        <div class="g3">
+          <div class="field num"><label>Phase A (V)</label><input type="number" step="0.01" name="ph_n_a" placeholder="0.00"></div>
+          <div class="field num"><label>Phase B (V)</label><input type="number" step="0.01" name="ph_n_b" placeholder="0.00"></div>
+          <div class="field num"><label>Phase C (V)</label><input type="number" step="0.01" name="ph_n_c" placeholder="0.00"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <div class="block-title-wrap"><div class="block-icon icon-amber">⚡</div><span class="block-title">Voltage Ph-Ph</span></div>
+        <span class="block-badge badge-amber">SECTION 03</span>
+      </div>
+      <div class="block-body">
+        <div class="g3">
+          <div class="field num"><label>Phase A (V)</label><input type="number" step="0.01" name="ph_ph_a" placeholder="0.00"></div>
+          <div class="field num"><label>Phase B (V)</label><input type="number" step="0.01" name="ph_ph_b" placeholder="0.00"></div>
+          <div class="field num"><label>Phase C (V)</label><input type="number" step="0.01" name="ph_ph_c" placeholder="0.00"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <div class="block-title-wrap"><div class="block-icon icon-green">📊</div><span class="block-title">Current</span></div>
+        <span class="block-badge badge-green">SECTION 04</span>
+      </div>
+      <div class="block-body">
+        <div class="g4">
+          <div class="field num-g"><label>Phase A (A)</label><input type="number" step="0.01" name="curr_a" placeholder="0.00"></div>
+          <div class="field num-g"><label>Phase B (A)</label><input type="number" step="0.01" name="curr_b" placeholder="0.00"></div>
+          <div class="field num-g"><label>Phase C (A)</label><input type="number" step="0.01" name="curr_c" placeholder="0.00"></div>
+          <div class="field num-g"><label>Neutral (A)</label><input type="number" step="0.01" name="curr_n" placeholder="0.00"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <div class="block-title-wrap"><div class="block-icon icon-purple">🕒</div><span class="block-title">Power & Energy</span></div>
+        <span class="block-badge badge-purple">SECTION 05</span>
+      </div>
+      <div class="block-body">
+        <div class="g3"> <div class="field num-p"><label>Power (kW)</label><input type="number" step="0.01" name="power_kw" placeholder="0.00"></div>
+          <div class="field num-p"><label>Energy (kWh+)</label><input type="number" step="0.01" name="energy_kwh_plus" placeholder="0.00"></div>
+          <div class="field num-p"><label>Energy (kWh-)</label><input type="number" step="0.01" name="energy_kwh_minus" placeholder="0.00"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button type="submit" class="btn-submit" id="submitBtn"><span>บันทึกข้อมูลเข้า Sheet</span></button>
+      <div class="submit-note">ข้อมูลจะถูกส่งไปยัง <a href="#" target="_blank">Google Sheet</a></div>
+    </div>
+  </form>
+</div>
+
+<script>
+  function toggleTheme() {
+    const isLight = document.body.classList.toggle('light');
+    document.getElementById('themeLabel').textContent = isLight ? 'กลางคืน' : 'กลางวัน';
+    localStorage.setItem('rms-theme', isLight ? 'light' : 'dark');
+  }
+
+  function setDate() {
+    const now = new Date();
+    const d = String(now.getDate()).padStart(2,'0');
+    const m = String(now.getMonth()+1).padStart(2,'0');
+    const y = now.getFullYear();
+    const h = String(now.getHours()).padStart(2,'0');
+    const min = String(now.getMinutes()).padStart(2,'0');
+    const s = String(now.getSeconds()).padStart(2,'0');
+    const dateStr = `${d}/${m}/${y}`;
+    if(document.getElementById('currentDate')) document.getElementById('currentDate').value = dateStr;
+    document.getElementById('statusDate').textContent = dateStr;
+    document.getElementById('statusTime').textContent = `${h}:${min}:${s}`;
+  }
+  setDate();
+  setInterval(setDate, 1000);
+
+  document.getElementById('rmsForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.querySelector('span').textContent = 'กำลังบันทึก...';
+
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycby2ACwuWTcP7RFwvw-S0EWZ9eNnGboamw_2a0JGZG-EDebVMtUsn6klXAkiH_OaCvfg/exec"; 
+
+    const formData = {};
+    new FormData(this).forEach((v, k) => formData[k] = v);
+
+    fetch(WEB_APP_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: JSON.stringify(formData)
+    })
+    .then(() => {
+      alert('บันทึกสำเร็จ!');
+      this.reset();
+      setDate();
+      btn.disabled = false;
+      btn.querySelector('span').textContent = 'บันทึกข้อมูลเข้า Sheet';
+    })
+    .catch(err => {
+      alert('เกิดข้อผิดพลาด: ' + err.message);
+      btn.disabled = false;
+    });
+  });
+</script>
+</body>
+</html>
